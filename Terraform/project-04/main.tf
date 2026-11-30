@@ -17,13 +17,13 @@ resource "aws_key_pair" "my_key_pair" {
 
 resource "aws_vpc" "my_vpc" {
   cidr_block = var.cidr_block
-  
+
 }
 
 resource "aws_subnet" "my_subnet" {
-  vpc_id            = aws_vpc.my_vpc.id
-  cidr_block        = "10.0.0.0/24"
-  availability_zone = "ap-south-1a"
+  vpc_id                  = aws_vpc.my_vpc.id
+  cidr_block              = "10.0.0.0/24"
+  availability_zone       = "ap-south-1a"
   map_public_ip_on_launch = true
 }
 
@@ -48,8 +48,8 @@ resource "aws_security_group" "my_security_group" {
   name        = "my-security-group"
   description = "Allow SSH and HTTP traffic"
   vpc_id      = aws_vpc.my_vpc.id
-  
-    # SSH
+
+  # SSH
   ingress {
     from_port   = 22
     to_port     = 22
@@ -73,12 +73,12 @@ resource "aws_security_group" "my_security_group" {
 }
 
 resource "aws_instance" "example" {
-  ami           = "ami-01a00762f46d584a1"
-  instance_type = "t3.micro"
-  subnet_id     = aws_subnet.my_subnet.id
-  key_name      = aws_key_pair.my_key_pair.key_name
+  ami                    = "ami-01a00762f46d584a1"
+  instance_type          = "t3.micro"
+  subnet_id              = aws_subnet.my_subnet.id
+  key_name               = aws_key_pair.my_key_pair.key_name
   vpc_security_group_ids = [aws_security_group.my_security_group.id]
-  
+
 
   connection {
     type        = "ssh"
@@ -87,17 +87,17 @@ resource "aws_instance" "example" {
     host        = self.public_ip
   }
 
-  provisioner "file"{
+  provisioner "file" {
     source      = "app.py"
     destination = "/home/ubuntu/app.py"
   }
   provisioner "remote-exec" {
     inline = [
       "echo 'Hello from the remote instance'",
-    "sudo apt update -y",
-    "sudo apt install -y python3-pip python3-flask",
-    "python3 /home/ubuntu/app.py &",
-      
+      "sudo apt update -y",
+      "sudo apt install -y python3-pip python3-flask",
+      "python3 /home/ubuntu/app.py &",
+
     ]
   }
 }
